@@ -2,7 +2,6 @@ package dev.jeka.plugins.spotbugs;
 
 import dev.jeka.core.api.depmanagement.JkDepSuggest;
 import dev.jeka.core.api.project.JkProject;
-import dev.jeka.core.api.utils.JkUtilsString;
 import dev.jeka.core.tool.JkDoc;
 import dev.jeka.core.tool.JkDocUrl;
 import dev.jeka.core.tool.JkPostInit;
@@ -79,7 +78,7 @@ public class SpotbugsKBean extends KBean {
                 .setHtmlReport(htmlReport)
                 .setXmlReport(xmlReport)
                 .setFailOnBugs(failOnBugs);
-        if (!JkUtilsString.isBlank(excludeFilterFile)) {
+        if (!(excludeFilterFile == null || excludeFilterFile.isBlank())) {
             spotBugs.setExcludeFilterFile(Paths.get(excludeFilterFile));
         }
         return spotBugs;

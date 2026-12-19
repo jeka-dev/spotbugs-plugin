@@ -3,3 +3,5 @@
 ## Example: 1.0.0 : 0.11.60   means plugin <= 1.0.0 is broken with JeKa >= 0.11.60
 # JeKa 0.11.77 finds only the KBeans declared in META-INF/jeka-kbeans (jeka-dev/jeka#464)
 0.11.75-1 : 0.11.77
+# JeKa 0.12 made the JkUtils* classes internal and renamed the base KBean to jekasrc
+0.11.80-1 : 0.12.0
