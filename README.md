@@ -2,7 +2,7 @@
 
 [![Build](https://img.shields.io/github/actions/workflow/status/jeka-dev/spotbugs-plugin/main.yml?branch=master)](https://github.com/jeka-dev/spotbugs-plugin/actions/workflows/main.yml)
 [![Maven Central](https://img.shields.io/maven-central/v/dev.jeka/spotbugs-plugin)](https://central.sonatype.com/artifact/dev.jeka/spotbugs-plugin)
-[![JeKa](https://img.shields.io/badge/JeKa-0.11.80-blue)](https://jeka.dev)
+[![JeKa](https://img.shields.io/badge/JeKa-0.12.0-blue)](https://jeka.dev)
 [![License](https://img.shields.io/github/license/jeka-dev/spotbugs-plugin)](LICENSE)
 
 A JeKa plugin for running [SpotBugs](https://spotbugs.github.io/) static analysis on compiled Java bytecode.
@@ -10,14 +10,14 @@ A JeKa plugin for running [SpotBugs](https://spotbugs.github.io/) static analysi
 SpotBugs is the actively maintained successor to FindBugs. It scans compiled `.class` files for
 common bugs such as null-pointer dereferences, resource leaks and incorrect API usage.
 
-*This plugin requires JeKa 0.11.80 or greater. Tested with JeKa 0.11.83.*
+*This plugin requires JeKa 0.12.0 or greater. Tested with JeKa 0.12.0.*
 
 ## Add to Your Project
 
 Add the plugin to your `jeka.properties`:
 
 ```properties
-jeka.classpath=dev.jeka:spotbugs-plugin:0.11.80-1
+jeka.classpath=dev.jeka:spotbugs-plugin:0.12.0-0
 @spotbugs=on
 ```
 
@@ -27,7 +27,7 @@ With the default settings, SpotBugs will run automatically after every compilati
 ## Configuration Example
 
 ```properties
-jeka.classpath=dev.jeka:spotbugs-plugin:0.11.80-1
+jeka.classpath=dev.jeka:spotbugs-plugin:0.12.0-0
 
 @project=on
 @spotbugs=on

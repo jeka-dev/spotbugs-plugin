@@ -135,7 +135,7 @@ public final class JkSpotBugs {
      * Reports are written to {@code <project.outputDir>/spotbugs-report/}.
      */
     public void runOn(JkProject project) {
-        Path classDir = project.compilation.layout.getClassDirPath();
+        Path classDir = project.compilation.layout.resolveClassDir();
         Path reportDir = project.getOutputDir().resolve(REPORT_RELATIVE_PATH);
         run(classDir, reportDir);
     }
