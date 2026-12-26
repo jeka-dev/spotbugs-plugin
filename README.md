@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/jeka-dev/jeka/master/docs/images/plugins/spotbugs.png" alt="SpotBugs + JeKa" width="360">
+
 # SpotBugs Plugin for JeKa
 
 [![Build](https://img.shields.io/github/actions/workflow/status/jeka-dev/spotbugs-plugin/main.yml?branch=master)](https://github.com/jeka-dev/spotbugs-plugin/actions/workflows/main.yml)
