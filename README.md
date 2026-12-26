@@ -23,6 +23,10 @@ jeka.classpath=dev.jeka:spotbugs-plugin:0.12.0-0
 @spotbugs=on
 ```
 
+`@spotbugs=on` [initializes the
+plugin](https://jeka-dev.github.io/jeka/concepts/kbean-lifecycle/#which-kbeans-are-initialized) automatically, on every
+run of `jeka`: SpotBugs analyzes the classes after each compilation of the project.
+
 With the default settings, SpotBugs will run automatically after every compilation
 (`jeka project: pack`) and write reports to `jeka-output/spotbugs-report/`.
 
