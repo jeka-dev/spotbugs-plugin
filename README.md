@@ -66,7 +66,7 @@ jeka project: pack
 
 | KBean        | Description                                                 |
 |--------------|-------------------------------------------------------------|
-| ProjectKBean | Registers SpotBugs as a post-compile action on the project. |
+| ProjectKBean | Runs SpotBugs after each compilation of the project.        |
 
 **Fields:**
 

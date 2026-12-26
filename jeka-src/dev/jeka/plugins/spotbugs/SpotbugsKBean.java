@@ -61,6 +61,7 @@ public class SpotbugsKBean extends KBean {
         createSpotBugs(project).runOn(project);
     }
 
+    @JkDoc("Runs SpotBugs on the compiled classes after each compilation of the project.")
     @JkPostInit
     private void postInit(ProjectKBean projectKBean) {
         if (!configureProject) {
