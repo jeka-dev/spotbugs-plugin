@@ -3,7 +3,7 @@
 # SpotBugs Plugin for JeKa
 
 [![Build](https://img.shields.io/github/actions/workflow/status/jeka-dev/spotbugs-plugin/main.yml?branch=master)](https://github.com/jeka-dev/spotbugs-plugin/actions/workflows/main.yml)
-[![Maven Central](https://img.shields.io/maven-central/v/dev.jeka/spotbugs-plugin)](https://central.sonatype.com/artifact/dev.jeka/spotbugs-plugin)
+[![Maven Central](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Frepo1.maven.org%2Fmaven2%2Fdev%2Fjeka%2Fspotbugs-plugin%2Fmaven-metadata.xml&query=%2F%2Frelease&label=maven-central&color=orange)](https://central.sonatype.com/artifact/dev.jeka/spotbugs-plugin)
 [![JeKa](https://img.shields.io/badge/JeKa-0.12.0-blue)](https://jeka.dev)
 [![License](https://img.shields.io/github/license/jeka-dev/spotbugs-plugin)](LICENSE)
 
