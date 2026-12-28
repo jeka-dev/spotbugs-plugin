@@ -14,6 +14,18 @@ common bugs such as null-pointer dereferences, resource leaks and incorrect API 
 
 *This plugin requires JeKa 0.12.0 or greater. Tested with JeKa 0.12.0.*
 
+## Initialization
+
+**Optional.** Its own methods work without it. Initialize the plugin to run it as part of the project build. Either:
+
+- add `@spotbugs=on` to *jeka.properties*, to [initialize it](https://jeka-dev.github.io/jeka/concepts/kbean-lifecycle/#which-kbeans-are-initialized) on every run of `jeka`;
+- or name it on the command line, to initialize it for that run only: `jeka project: compile spotbugs:`.
+
+| Command | Without initialization | With initialization |
+|---|---|---|
+| `jeka project: compile`, `pack`, `build` | Don't run SpotBugs. | Run SpotBugs after each compilation, unless `@spotbugs.configureProject=false`. |
+| `jeka spotbugs: run` | Analyzes the classes already compiled. | Same. |
+
 ## Add to Your Project
 
 Add the plugin to your `jeka.properties`:
@@ -23,9 +35,7 @@ jeka.classpath=dev.jeka:spotbugs-plugin:0.12.0-0
 @spotbugs=on
 ```
 
-`@spotbugs=on` [initializes the
-plugin](https://jeka-dev.github.io/jeka/concepts/kbean-lifecycle/#which-kbeans-are-initialized) automatically, on every
-run of `jeka`: SpotBugs analyzes the classes after each compilation of the project.
+`@spotbugs=on` is optional: see [Initialization](#initialization).
 
 With the default settings, SpotBugs will run automatically after every compilation
 (`jeka project: pack`) and write reports to `jeka-output/spotbugs-report/`.
