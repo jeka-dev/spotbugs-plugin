@@ -26,7 +26,7 @@ common bugs such as null-pointer dereferences, resource leaks and incorrect API 
 | `jeka project: compile`, `pack`, `build` | Don't run SpotBugs. | Run SpotBugs after each compilation, unless `@spotbugs.configureProject=false`. |
 | `jeka spotbugs: run` | Analyzes the classes already compiled. | Same. |
 
-## Add to Your Project
+## Configuration
 
 Add the plugin to your `jeka.properties`:
 
@@ -40,7 +40,7 @@ jeka.classpath=dev.jeka:spotbugs-plugin:0.12.0-0
 With the default settings, SpotBugs will run automatically after every compilation
 (`jeka project: pack`) and write reports to `jeka-output/spotbugs-report/`.
 
-## Configuration Example
+### All the Settings
 
 ```properties
 jeka.classpath=dev.jeka:spotbugs-plugin:0.12.0-0
@@ -73,17 +73,9 @@ project not compiled yet, it only warns `class directory not found ... analysis 
 jeka project: compile spotbugs: run    # with @spotbugs.configureProject=false
 ```
 
-## KBean Reference
+## Properties
 
-**Post-initialises:**
-
-| KBean        | Description                                                 |
-|--------------|-------------------------------------------------------------|
-| ProjectKBean | Runs SpotBugs after each compilation of the project.        |
-
-**Fields:**
-
-| Field                      | Type    | Default   | Description                                                                                              |
+| Property                   | Type    | Default   | Description                                                                                              |
 |----------------------------|---------|-----------|----------------------------------------------------------------------------------------------------------|
 | effort                     | String  | default   | Analysis effort level: `min`, `default`, or `max`.                                                      |
 | reportLevel                | String  | medium    | Minimum bug priority to report: `low`, `medium`, or `high`.                                              |
@@ -94,7 +86,7 @@ jeka project: compile spotbugs: run    # with @spotbugs.configureProject=false
 | configureProject           | boolean | true      | Register SpotBugs as a post-compile action on ProjectKBean automatically.                                |
 | spotbugsVersion            | String  | 4.10.5    | SpotBugs version to use.                                                                                 |
 
-**Commands:**
+## Commands
 
 | Command | Description                                                      |
 |---------|------------------------------------------------------------------|
