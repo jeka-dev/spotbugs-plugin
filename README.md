@@ -19,12 +19,13 @@ common bugs such as null-pointer dereferences, resource leaks and incorrect API 
 **Optional.** Its own methods work without it. Initialize the plugin to run it as part of the project build. Either:
 
 - add `@spotbugs=on` to *jeka.properties*, to [initialize it](https://jeka-dev.github.io/jeka/concepts/kbean-lifecycle/#which-kbeans-are-initialized) on every run of `jeka`;
-- or name it on the command line, to initialize it for that run only: `jeka project: compile spotbugs:`.
+- or name it on the command line, to initialize it for that run only: `jeka project: build spotbugs:`.
 
 | Command | Without initialization | With initialization |
 |---|---|---|
-| `jeka project: compile`, `pack`, `build` | Don't run SpotBugs. | Run SpotBugs after each compilation, unless `@spotbugs.configureProject=false`. |
-| `jeka spotbugs: run` | Analyzes the classes already compiled. | Same. |
+| `jeka spotbugs: check` | Runs SpotBugs, compiling the project first if needed. | Same. |
+| `jeka project: checkQuality` | Doesn't run SpotBugs. | Runs SpotBugs, unless `@spotbugs.configureProject=false`. |
+| `jeka project: build` | Doesn't run SpotBugs. | Runs SpotBugs, after the tests and the packaging. |
 
 ## Configuration
 
@@ -37,8 +38,11 @@ jeka.classpath=dev.jeka:spotbugs-plugin:0.12.0-0
 
 `@spotbugs=on` is optional: see [Initialization](#initialization).
 
-With the default settings, SpotBugs will run automatically after every compilation
-(`jeka project: pack`) and write reports to `jeka-output/spotbugs-report/`.
+`jeka project: build` then runs SpotBugs, writes its reports in `jeka-output/spotbugs-report/`, and fails if it finds bugs.
+Set `@spotbugs.failOnViolation=false` to only log them.
+
+With version `0.12.0-0` or older, `check` is named `run`, `failOnViolation` is named `failOnBugs` and is `false` by default,
+and SpotBugs runs after each compilation.
 
 ### All the Settings
 
@@ -53,24 +57,9 @@ jeka.classpath=dev.jeka:spotbugs-plugin:0.12.0-0
 @spotbugs.reportLevel=medium      # low | medium | high
 @spotbugs.htmlReport=true
 @spotbugs.xmlReport=true
-@spotbugs.failOnBugs=false
+@spotbugs.failOnViolation=false
 # @spotbugs.excludeFilterFile=spotbugs-exclude.xml
 # @spotbugs.spotbugsVersion=4.10.5
-```
-
-With `@spotbugs=on`, SpotBugs runs after each compilation of the project:
-
-```
-jeka project: compile    # compiles, then runs SpotBugs
-jeka project: pack       # full build, SpotBugs included
-```
-
-`jeka spotbugs: run` analyses the classes already compiled in `jeka-output/classes`, without compiling them. On a
-project not compiled yet, it only warns `class directory not found ... analysis skipped`. Don't add it after
-`project: compile`, which already runs SpotBugs, unless `@spotbugs.configureProject=false`:
-
-```
-jeka project: compile spotbugs: run    # with @spotbugs.configureProject=false
 ```
 
 ## Properties
@@ -82,15 +71,15 @@ jeka project: compile spotbugs: run    # with @spotbugs.configureProject=false
 | excludeFilterFile          | String  |           | Path to an XML exclude filter file. See [SpotBugs filter docs](https://spotbugs.readthedocs.io/en/stable/filter.html). |
 | htmlReport                 | boolean | true      | Generate an HTML report at `jeka-output/spotbugs-report/spotbugs.html`.                                  |
 | xmlReport                  | boolean | true      | Generate an XML report at `jeka-output/spotbugs-report/spotbugs.xml`.                                    |
-| failOnBugs                 | boolean | false     | Fail the build if SpotBugs finds any bugs.                                                               |
-| configureProject           | boolean | true      | Register SpotBugs as a post-compile action on ProjectKBean automatically.                                |
+| failOnViolation            | boolean | true      | Fail the check if SpotBugs finds bugs. If `false`, they are only logged.                                 |
+| configureProject           | boolean | true      | Add the check to the quality checks of the project.                                                      |
 | spotbugsVersion            | String  | 4.10.5    | SpotBugs version to use.                                                                                 |
 
 ## Commands
 
 | Command | Description                                                      |
 |---------|------------------------------------------------------------------|
-| run     | Run SpotBugs analysis on the compiled production classes.         |
+| check   | Checks the production classes, compiling them first if needed.   |
 
 ## Programmatic Usage
 
@@ -102,7 +91,7 @@ JkProject project = myProject();
 JkSpotBugs.of(project.dependencyResolver, "4.10.5")
     .setEffort("max")
     .setReportLevel("low")
-    .setFailOnBugs(true)
+    .setFailOnViolation(true)
     .runOn(project);
 ```
 
