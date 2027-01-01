@@ -9,12 +9,14 @@ import dev.jeka.core.api.java.JkJavaProcess;
 import dev.jeka.core.api.project.JkProject;
 import dev.jeka.core.api.system.JkLog;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Provides a fluent API to run SpotBugs static analysis on compiled Java bytecode.
@@ -34,6 +36,11 @@ public final class JkSpotBugs {
 
     private final JkDependencyResolver dependencyResolver;
 
+    // Flags of the exit code, with '-exitcode'. The other one, 2, tells that classes of the libraries are missing.
+    private static final int BUGS_FOUND = 1;
+
+    private static final int ERROR = 4;
+
     private final String version;
 
     private String effort = "default";
@@ -44,7 +51,9 @@ public final class JkSpotBugs {
 
     private boolean xmlReport = true;
 
-    private boolean failOnBugs = false;
+    private boolean failOnViolation = true;
+
+    private List<Path> auxClasspath = List.of();
 
     private Path excludeFilterFile;
 
@@ -114,10 +123,19 @@ public final class JkSpotBugs {
     }
 
     /**
-     * If {@code true}, the build fails when SpotBugs finds any bugs.
+     * If {@code true} (the default), the build fails when SpotBugs finds bugs or can't complete its analysis.
+     * If {@code false}, they are only logged.
      */
-    public JkSpotBugs setFailOnBugs(boolean failOnBugs) {
-        this.failOnBugs = failOnBugs;
+    public JkSpotBugs setFailOnViolation(boolean failOnViolation) {
+        this.failOnViolation = failOnViolation;
+        return this;
+    }
+
+    /**
+     * Sets the libraries used by the analyzed classes. They are not analyzed, but make the analysis more accurate.
+     */
+    public JkSpotBugs setAuxClasspath(List<Path> auxClasspath) {
+        this.auxClasspath = List.copyOf(auxClasspath);
         return this;
     }
 
@@ -131,10 +149,14 @@ public final class JkSpotBugs {
     }
 
     /**
-     * Runs SpotBugs on the production compiled classes of the specified project.
+     * Runs SpotBugs on the production classes of the specified project, compiling them first if needed.
      * Reports are written to {@code <project.outputDir>/spotbugs-report/}.
      */
     public void runOn(JkProject project) {
+        project.compilation.runIfNeeded();
+        if (auxClasspath.isEmpty()) {
+            setAuxClasspath(project.compilation.resolveDependenciesAsFiles());
+        }
         Path classDir = project.compilation.layout.resolveClassDir();
         Path reportDir = project.getOutputDir().resolve(REPORT_RELATIVE_PATH);
         run(classDir, reportDir);
@@ -168,18 +190,18 @@ public final class JkSpotBugs {
 
         JkLog.info("Running SpotBugs on %s ...", classDir);
 
-        boolean bugsFound = false;
+        int exitCode = 0;
 
         if (xmlReport) {
             Path xmlFile = reportDir.resolve("spotbugs.xml");
-            bugsFound = execSpotBugs(cp, "-xml", xmlFile, classDir) || bugsFound;
+            exitCode |= execSpotBugs(cp, "-xml", xmlFile, classDir);
             if (Files.exists(xmlFile)) {
                 JkLog.info("SpotBugs XML report: %s", xmlFile);
             }
         }
         if (htmlReport) {
             Path htmlFile = reportDir.resolve("spotbugs.html");
-            execSpotBugs(cp, "-html", htmlFile, classDir);
+            exitCode |= execSpotBugs(cp, "-html", htmlFile, classDir);
             if (Files.exists(htmlFile)) {
                 JkLog.info("SpotBugs HTML report: %s", htmlFile);
             }
@@ -187,13 +209,18 @@ public final class JkSpotBugs {
 
         if (!xmlReport && !htmlReport) {
             // No output format requested — run analysis without report output
-            execSpotBugs(cp, null, null, classDir);
+            exitCode |= execSpotBugs(cp, null, null, classDir);
         }
 
-        if (failOnBugs && bugsFound) {
-            throw new IllegalStateException(
-                    "SpotBugs found bugs. See report in " + reportDir);
+        if ((exitCode & (BUGS_FOUND | ERROR)) == 0) {
+            return;
         }
+        String message = ((exitCode & ERROR) != 0 ? "SpotBugs could not complete its analysis." : "SpotBugs found bugs.")
+                + (xmlReport || htmlReport ? " See the report in " + reportDir + "." : "");
+        if (failOnViolation) {
+            throw new IllegalStateException(message);
+        }
+        JkLog.warn("%s", message);
     }
 
     /**
@@ -203,9 +230,9 @@ public final class JkSpotBugs {
      * @param formatFlag output format flag, e.g. {@code "-xml"} or {@code "-html"}, or {@code null}
      * @param outputFile file to write the report to, or {@code null}
      * @param classDir   compiled class directory to analyse
-     * @return {@code true} if SpotBugs exited with a non-zero exit code (bugs found when {@code -exitcode} is set)
+     * @return the exit code of SpotBugs: a combination of flags, 0 when it found nothing
      */
-    private boolean execSpotBugs(JkPathSequence cp, String formatFlag, Path outputFile, Path classDir) {
+    private int execSpotBugs(JkPathSequence cp, String formatFlag, Path outputFile, Path classDir) {
         List<String> args = new ArrayList<>();
         args.add("-effort:" + effort);
         args.add("-" + reportLevel);  // -low, -medium, or -high
@@ -223,20 +250,21 @@ public final class JkSpotBugs {
             args.add(excludeFilterFile.toAbsolutePath().toString());
         }
 
-        if (failOnBugs) {
-            args.add("-exitcode");
+        if (!auxClasspath.isEmpty()) {
+            args.add("-auxclasspath");
+            args.add(auxClasspath.stream().map(path -> path.toAbsolutePath().toString())
+                    .collect(Collectors.joining(File.pathSeparator)));
         }
+        args.add("-exitcode");
 
         args.add(classDir.toAbsolutePath().toString());
 
-        int exitCode = JkJavaProcess.ofJava(SPOTBUGS_MAIN)
+        return JkJavaProcess.ofJava(SPOTBUGS_MAIN)
                 .setClasspath(cp)
                 .setFailOnError(false)
                 .setLogCommand(JkLog.isVerbose())
                 .addParams(args)
                 .exec()
                 .getExitCode();
-
-        return exitCode != 0;
     }
 }

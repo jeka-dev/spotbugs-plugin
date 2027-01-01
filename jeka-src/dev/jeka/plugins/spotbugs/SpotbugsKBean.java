@@ -45,31 +45,30 @@ public class SpotbugsKBean extends KBean {
     @JkDoc("If true, generate an XML report under jeka-output/spotbugs-report/spotbugs.xml.")
     public boolean xmlReport = true;
 
-    @JkDoc("If true, fail the build when SpotBugs finds any bugs.")
-    public boolean failOnBugs = false;
+    @JkDoc("If true, the check fails when SpotBugs finds bugs. If false, they are only logged.")
+    public boolean failOnViolation = true;
 
-    @JkDoc("If true, configure ProjectKBean to run SpotBugs automatically after compilation.")
+    @JkDoc("If true, the check is added to the quality checks of the project, run by 'project: checkQuality' and 'project: build'.")
     public boolean configureProject = true;
 
     @JkDoc("Version of SpotBugs to use.")
     @JkDepSuggest(versionOnly = true, hint = "com.github.spotbugs:spotbugs")
     public String spotbugsVersion = JkSpotBugs.DEFAULT_VERSION;
 
-    @JkDoc("Run SpotBugs analysis on the compiled production classes of the project.")
-    public void run() {
+    @JkDoc("Checks the production classes of the project, compiling them first if needed.")
+    public void check() {
         JkProject project = load(ProjectKBean.class).project;
         createSpotBugs(project).runOn(project);
     }
 
-    @JkDoc("Runs SpotBugs on the compiled classes after each compilation of the project.")
+    @JkDoc("Adds the SpotBugs check to the quality checks of the project.")
     @JkPostInit
     private void postInit(ProjectKBean projectKBean) {
         if (!configureProject) {
             return;
         }
         JkProject project = projectKBean.project;
-        project.compilation.postCompileActions.append("spotbugs",
-                () -> createSpotBugs(project).runOn(project));
+        project.qualityCheck.add("spotbugs", () -> createSpotBugs(project).runOn(project));
     }
 
     private JkSpotBugs createSpotBugs(JkProject project) {
@@ -78,7 +77,7 @@ public class SpotbugsKBean extends KBean {
                 .setReportLevel(reportLevel)
                 .setHtmlReport(htmlReport)
                 .setXmlReport(xmlReport)
-                .setFailOnBugs(failOnBugs);
+                .setFailOnViolation(failOnViolation);
         if (!(excludeFilterFile == null || excludeFilterFile.isBlank())) {
             spotBugs.setExcludeFilterFile(Paths.get(excludeFilterFile));
         }
